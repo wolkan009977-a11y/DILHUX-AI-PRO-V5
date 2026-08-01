@@ -1,0 +1,4 @@
+openai>=1.100.0
+python-telegram-bot==22.2
+flask
+python-dotenv
