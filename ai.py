@@ -26,8 +26,11 @@ async def chat(user_id: int, message: str):
         ] + history,
     )
 
-    answer = response.output_text
+    
+answer = getattr(response, "output_text", "").strip()
 
+if not answer:
+    answer = "كەچۈرۈڭ، جاۋاب ھاسىل قىلالمىدىم."
     save_message(user_id, "assistant", answer)
 
     return answer
