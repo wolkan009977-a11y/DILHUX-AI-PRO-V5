@@ -23,7 +23,6 @@ from database import add_user
 # ==========================
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
     user = update.effective_user
 
     add_user(
@@ -38,14 +37,13 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "💬 خالىغان تىلدا سۆزلەڭ."
     )
 
+
 # ==========================
 # CHAT
 # ==========================
 
 async def ai_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
     text = update.message.text
-
     user = update.effective_user
 
     await context.bot.send_chat_action(
@@ -57,8 +55,9 @@ async def ai_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text(answer)
 
+
 # ==========================
-# FLASK (Render Health Check)
+# FLASK
 # ==========================
 
 web_app = Flask(__name__)
@@ -72,14 +71,21 @@ def run_web():
     port = int(os.environ.get("PORT", 10000))
     web_app.run(
         host="0.0.0.0",
-        port=port
+        port=port,
+        debug=False,
+        use_reloader=False,
     )
+
 
 # ==========================
 # MAIN
 # ==========================
 
 def main():
+
+    # Python 3.14 ئۈچۈن Event Loop
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
 
     application = (
         Application.builder()
@@ -94,17 +100,22 @@ def main():
     application.add_handler(
         MessageHandler(
             filters.TEXT & ~filters.COMMAND,
-            ai_message
+            ai_message,
         )
     )
 
-    Thread(target=run_web).start()
+    Thread(
+        target=run_web,
+        daemon=True,
+    ).start()
 
     print("🚀 DILHUX AI PRO V5 Started...")
 
-    application.run_polling()
+    application.run_polling(
+        drop_pending_updates=True,
+        close_loop=False,
+    )
 
 
 if __name__ == "__main__":
     main()
-
